@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JusticIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   JusticIA · prototipo HTML a partir del Figma JUSTIC-IA
+   (Drafts: Opció 2 home + termómetro, Opció 4 repositorio,
+   Opció 5 ficha de recurso)
+   ========================================================= */
+:root{
+  /* Paleta */
+  --yellow:#fbe172;   /* La IA nos salvará */
+  --pink:#fcc6c6;     /* Nos echará una mano */
+  --red:#d23f14;      /* Depende de quién la controle */
+  --petrol:#0e5072;   /* Nos complicará la vida */
+  --black:#000;       /* Acabará con nosotras */
+  --sage:#cbcda5;
+  --sage-l:#dbddac;
+  --olive:#6e7050;
+  --olive-l:#9d9f82;
+  --olive-d:#727363;
+  --paper:#efefef;    /* fondo ficha */
+  --white:#fff;
+
+  /* Tipografía (estilos del Figma) */
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+
+  --pad:16px;
+
+  /* Estado del termómetro (lo cambia el script) */
+  --bg:var(--yellow); --fg:#000; --track:rgba(20,20,20,.25); --prog:#000;
+  --btn-bg:#000; --btn-fg:var(--sage); --p:0%;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-weight:500;font-size:15px;line-height:normal;color:#000;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.view{display:none;min-height:100vh}
+.view.on{display:block}
+
+/* Tipos */
+.h1{font-size:43px;line-height:1.2;letter-spacing:-.05em}       /* 2 - H1 */
+.h2{font-size:22px;line-height:1.2;letter-spacing:-.02em}       /* 2 - H2 */
+.mini{font-size:15px}                                           /* 2 - mini */
+.mono{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.08em} /* 1A - mini */
+
+/* NAV */
+.nav{display:flex;gap:60px;align-items:flex-start;padding:15px 30px 15px 17px;font-size:15px}
+.nav a:first-child{flex:1}
+.nav a:last-child{font-weight:700}
+.nav a:hover{text-decoration:underline}
+
+/* PASTILLAS */
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 16px;border-radius:20px;background:#000;color:#fff;border:.5px solid #fff;font-size:15px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;height:30px;padding:0 15px;border-radius:40px;background:var(--btn-bg);color:var(--btn-fg);font-size:15px;white-space:nowrap;transition:background .3s,color .3s}
+.btn:hover{opacity:.85}
+
+/* TARJETA DE RECURSO */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 21px}
+.card{display:flex;flex-direction:column;background:var(--white);color:#000;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .img{position:relative;aspect-ratio:455/238;background:#777 center/cover no-repeat;filter:grayscale(1)}
+.card .img .mono{position:absolute;left:18px;top:12px;color:#fff}
+.card .body{display:flex;flex-direction:column;height:190px;padding:17px 18px 17px}
+.card h3{font-weight:500}
+.card .author{margin-top:auto;margin-bottom:14px}
+
+/* Imágenes provisionales (sustituir por las reales) */
+.ph1{background-image:radial-gradient(ellipse 18% 40% at 30% 62%,#2a2a2a 0 60%,transparent 62%),linear-gradient(180deg,#9b9b9b 0 70%,#6d6d6d 70%)!important}
+.ph2{background-image:linear-gradient(180deg,#a7a7a7 0 42%,#3a3a3a 42% 58%,#7b7b7b 58%)!important}
+.ph3{background-image:radial-gradient(circle at 52% 32%,#f2f2f2 0 7%,#111 14%,#4d4d4d 30%,#bdbdbd 55%,#222 80%)!important}
+
+/* ================= HOME ================= */
+#v-home{background:var(--bg);color:var(--fg);transition:background .35s,color .35s}
+.hero{padding:116px 17px 0}
+.hero .h2{margin-bottom:45px}
+.headline{font-size:clamp(46px,7.15vw,103px);letter-spacing:-.06em;line-height:1.1;min-height:1.2em;max-width:1406px}
+.termo{margin-top:38px;max-width:931px}
+.termo label{display:block;margin-bottom:22px}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:14px;background:transparent;cursor:pointer;display:block}
+.range:focus-visible{outline:2px solid var(--fg);outline-offset:6px}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--prog) var(--p),var(--track) var(--p))}
+.range::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+.range::-moz-range-progress{height:6px;border-radius:3px;background:var(--prog)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--prog);border:0;margin-top:-4px}
+.range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--prog);border:0}
+.ends{display:flex;justify-content:space-between;margin-top:11px}
+
+.intro{display:grid;grid-template-columns:943px 413px;justify-content:space-between;column-gap:20px;padding:148px 59px 0 5px}
+.intro .lead{border-top:2px solid var(--fg);padding:10px}
+.intro .lead p{font-size:43px;line-height:1.2;letter-spacing:-.05em}
+.intro .side{border-top:2px solid var(--fg);padding-top:20px}
+.intro .btn{margin:24px 0 0 12px}
+
+.destacados{padding:65px var(--pad) 100px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--fg);padding-top:16px;margin-bottom:30px}
+.sec-head .btn{padding:6px 16px;height:auto;border-radius:20px}
+.proyecto{border-top:1px solid var(--fg);min-height:250px;display:flex;align-items:center;justify-content:center;padding:40px var(--pad)}
+.proyecto p{max-width:930px;text-align:center}
+.news{background:#000;color:var(--sage-l);min-height:295px;display:flex;align-items:center;justify-content:center;padding:40px var(--pad)}
+.news form{width:560px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.news .fields{width:346px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.news input[type=email]{width:100%;border:1px solid var(--sage-l);border-radius:30px;background:none;padding:10px 18px;text-align:center;color:var(--sage-l);font-size:15px}
+.news input::placeholder{color:var(--olive)}
+.news .submit{background:var(--sage-l);color:#000;border-radius:30px;padding:10px 22px}
+.news label{color:var(--olive);font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.news label input{accent-color:var(--sage-l)}
+.news .ok{display:none;color:var(--sage-l);font-size:13px}
+.pie{padding:30px var(--pad) 24px}
+.logos{display:flex;gap:16px;margin-bottom:40px}
+.logo{background:var(--sage);color:var(--olive);padding:24px 30px}
+.foot{display:flex;justify-content:space-between;gap:16px;border-top:1px solid currentColor;padding-top:12px;flex-wrap:wrap}
+
+/* ================= REPOSITORIO ================= */
+#v-repo{background:var(--sage)}
+.repo-head{display:flex;justify-content:space-between;align-items:flex-start;padding:27px 17px 0}
+.repo-head .h1{line-height:50px;letter-spacing:-.04em}
+.search{position:relative;width:216px;height:32px;margin-top:-1px}
+.search input{width:100%;height:100%;border:1px solid #000;border-radius:40px;background:none;padding:0 36px 0 14px;font-size:15px}
+.search input::placeholder{color:var(--olive)}
+.search svg{position:absolute;right:11px;top:7px;pointer-events:none}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;padding:164px 17px 0}
+.cat{border-top:1.5px solid #000;height:52px;padding-top:11px;text-align:left;line-height:18px;opacity:.2;transition:opacity .15s}
+.cat:hover{opacity:.55}
+.cat.on{opacity:1}
+.cat-desc{padding:70px 17px 0;max-width:1003px;min-height:250px;font-size:43px;letter-spacing:-.05em;line-height:normal}
+.filters{display:flex;flex-wrap:wrap;gap:20px;padding:0 17px;margin-bottom:43px}
+.sel{position:relative;width:216px;height:30px}
+.sel select{-webkit-appearance:none;appearance:none;width:100%;height:100%;border:0;border-radius:40px;background:#000;color:var(--sage);padding:0 36px 0 15px;font-size:15px;cursor:pointer}
+.sel svg{position:absolute;right:19px;top:13px;pointer-events:none}
+.repo-list{padding:0 var(--pad) 100px}
+.empty{padding:40px 0;color:var(--olive)}
+
+/* ================= FICHA ================= */
+#v-res{background:var(--paper)}
+.ficha-head{padding:50px 17px 40px}
+.crumb{color:var(--olive);margin-bottom:24px;white-space:pre}
+.crumb a:hover{text-decoration:underline}
+.ficha-title{font-size:clamp(44px,5.56vw,80px);line-height:1;letter-spacing:-.05em;max-width:1100px}
+.ficha-body{display:grid;grid-template-columns:692px 452px;justify-content:space-between;column-gap:40px;padding:40px var(--pad) 0 var(--pad);margin-right:20px}
+.summary{font-size:30px;line-height:1.25;letter-spacing:-.02em}
+.meta div{display:flex;gap:10px;border-top:1px solid #000;padding:10px 0}
+.meta dt{width:110px;flex:none;color:var(--olive)}
+.ficha-body .btn{--btn-bg:#000;--btn-fg:#fff;margin-top:20px;border-radius:20px;height:auto;padding:8px 18px}
+.media{margin:107px var(--pad) 0;aspect-ratio:1408/560;background:#888 center/cover no-repeat;filter:grayscale(1)}
+.relacionados{border-top:1px solid #000;margin-top:27px;padding:20px var(--pad) 100px}
+.relacionados .h1{line-height:1.1;letter-spacing:-.03em;margin-bottom:30px}
+#v-res .pie{padding-top:0}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width:1300px){
+  .intro{grid-template-columns:2fr 1fr;padding-right:17px}
+  .ficha-body{grid-template-columns:1.5fr 1fr;margin-right:0}
+}
+@media (max-width:900px){
+  .cards{grid-template-columns:1fr 1fr}
+  .intro,.ficha-body{grid-template-columns:1fr;row-gap:40px}
+  .intro .lead p{font-size:32px}
+  .cats{grid-template-columns:repeat(3,1fr);padding-top:80px;row-gap:16px}
+  .cat-desc{font-size:32px;min-height:0;padding-bottom:40px}
+}
+@media (max-width:600px){
+  .nav{gap:20px;padding-right:17px}
+  .hero{padding-top:64px}
+  .intro{padding:80px 17px 0 12px}
+  .intro .lead p{font-size:26px}
+  .cards{grid-template-columns:1fr}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:14px}
+  .sec-head .h1,.relacionados .h1{font-size:32px}
+  .repo-head{flex-direction:column;gap:20px}
+  .cats{grid-template-columns:1fr 1fr}
+  .cat-desc{font-size:24px}
+  .sel{width:calc(50% - 10px)}
+  .summary{font-size:22px}
+  .foot{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<main id="v-home" class="view">
+  <nav class="nav"><a href="#home">Home</a><a href="#repositorio">Directorio</a></nav>
+
+  <section class="hero">
+    <p class="h2">Antes de entrar:<br>¿Cómo ves la inteligencia artificial?</p>
+    <h1 class="headline" id="headline" aria-live="polite">“La IA nos salvará”</h1>
+    <div class="termo">
+      <label for="termo">Mueve el termómetro</label>
+      <input class="range" id="termo" type="range" min="0" max="100" step="1" value="0">
+      <div class="ends"><span>Optimista</span><span>Pesimista</span></div>
+    </div>
+  </section>
+
+  <section class="intro">
+    <div>
+      <div class="lead"><p>Sea cual sea tu respuesta, JusticIA no te dirá qué pensar. Te da recursos para que lo decidas tú, mirando sus impactos en el planeta, el trabajo, la igualdad, la democracia y el relato.</p></div>
+      <a class="btn" href="#repositorio">Explorar el repositorio</a>
+    </div>
+    <div class="side h2">Texto breve: qué es JusticIA y por qué existe: un repositorio de recursos críticos sobre inteligencia artificial impulsado por ONGAWA. Texto provisional.</div>
+  </section>
+
+  <section class="destacados">
+    <div class="sec-head">
+      <h2 class="h1">Explora nuestro repositorio</h2>
+      <a class="btn" href="#repositorio">Ver todo el repositorio</a>
+    </div>
+    <div class="cards" id="home-cards"></div>
+  </section>
+
+  <section class="proyecto" id="proyecto">
+    <p class="h2">Texto extenso, 1 o 2 columnas, a definir: cómo se seleccionan los recursos, quién hace la curaduría y cada cuánto se actualiza. Texto provisional a sustituir.</p>
+  </section>
+
+  <section class="news">
+    <form id="news-form">
+      <p>Recibe un correo de vez en cuando con lo último que entra en el repositorio.</p>
+      <div class="fields">
+        <input type="email" required placeholder="Tu correo electrónico" aria-label="Tu correo electrónico">
+        <button class="submit" type="submit">Suscribirme</button>
+      </div>
+      <label><input type="checkbox" required> Acepto la política de privacidad</label>
+      <span class="ok">Prototipo: la suscripción aún no está conectada.</span>
+    </form>
+  </section>
+
+  <div data-pie></div>
+</main>
+
+<!-- ================= REPOSITORIO ================= -->
+<main id="v-repo" class="view">
+  <nav class="nav"><a href="#home">Home</a><a href="#repositorio">Directorio</a></nav>
+  <div class="repo-head">
+    <h1 class="h1">Repositorio</h1>
+    <div class="search">
+      <input type="search" id="q" placeholder="Buscar título, autor..." aria-label="Buscar título, autor">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#000" stroke-width="1.4" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M11.5 11.5L16 16" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <p class="cat-desc" id="cat-desc"></p>
+  <div class="filters" id="filters"></div>
+  <div class="repo-list"><div class="cards" id="repo-cards"></div></div>
+</main>
+
+<!-- ================= FICHA ================= -->
+<main id="v-res" class="view">
+  <nav class="nav"><a href="#home">Home</a><a href="#repositorio">Directorio</a></nav>
+  <header class="ficha-head">
+    <p class="crumb"><a href="#repositorio" id="crumb-back">← Repositorio</a>  /  <a href="#repositorio" id="crumb-cat"></a></p>
+    <h1 class="ficha-title" id="res-title"></h1>
+  </header>
+  <section class="ficha-body">
+    <p class="summary">[Resumen] Qué cuenta el recurso y por qué lo recomendamos para mirar la IA de cerca. Texto provisional que se sustituirá por la ficha real.</p>
+    <div>
+      <dl class="meta" id="res-meta"></dl>
+      <a class="btn" href="#" onclick="return false">Ir al recurso</a>
+    </div>
+  </section>
+  <div class="media" id="res-img" role="img" aria-label="Imagen o vídeo del recurso"></div>
+  <section class="relacionados">
+    <h2 class="h1">También te puede interesar</h2>
+    <div class="cards" id="rel-cards"></div>
+  </section>
+  <div data-pie></div>
+</main>
+
+<template id="pie-tpl">
+  <footer class="pie">
+    <div class="logos"><div class="logo">Logo</div><div class="logo">Logo</div><div class="logo">Logo</div></div>
+    <div class="foot"><span>JusticIA · Un proyecto de ONGAWA</span><span>[Contacto por definir]</span><span>Aviso legal · Privacidad · Cookies</span></div>
+  </footer>
+</template>
+
+<script>
+/* ---------- Datos ---------- */
+const CATS = [
+  {n:1, t:'El planeta no tiene prompt',   d:'Impactos ambientales: la energía, el agua y los minerales detrás de cada consulta.'},
+  {n:2, t:'La obsolescencia laboral',     d:'Precarización y pérdida de empleo, y el trabajo invisible (ghost workers) que sostiene los sistemas.'},
+  {n:3, t:'Brecha artificial',            d:'Quién queda fuera: desigualdades de acceso, lengua y representación.'},
+  {n:4, t:'DemocracIA',                   d:'Poder, vigilancia y concentración: la IA y la vida democrática.'},
+  {n:5, t:'El algoritmo de la realidad',  d:'Desinformación, sesgos y el relato que construyen los modelos.'}
+];
+/* img: clase provisional (ph1/ph2/ph3). Para usar imágenes reales, añade src:'ruta.jpg' */
+const RES = [
+  {t:'ChatGPT Turned Into a Studio Ghibli Machine. How Is That Legal?', a:'Alex Reisner', f:'Texto', m:30, mir:'Pesimista', cats:[1,2], img:'ph1'},
+  {t:'La fuerza laboral invisible que sostiene la IA', a:'DW Global Media Forum', f:'Charla', m:30, mir:'Pesimista', cats:[2], img:'ph2'},
+  {t:"Data worker's inquiry", a:'DAIR Institute, Weizenbaum Institut y TU Berlin', f:'Texto', m:10, mir:'Pesimista', cats:[2,3], img:'ph3'},
+  {t:'Inteligencia Residual: jugar o romper la baraja', a:'Margarita Padilla', f:'Charla', m:45, mir:'Optimista', cats:[2,4], img:'ph1'},
+  {t:'Más allá de las burbujas tecnológicas: entender el hype para proteger la democracia', a:'Andreu Belsunces, Jascha Bareis', f:'Texto', m:20, mir:'Pesimista', cats:[2,4], img:'ph2'},
+  {t:'Tecnología para un planeta en llamas', a:'Paz Peña', f:'Libro', m:180, mir:'Optimista', cats:[1], img:'ph3'}
+];
+
+/* ---------- Termómetro: 5 estados (Figma Opció 2, 6, 7, 8, 9) ---------- */
+const STATES = [
+  {h:'“La IA nos salvará”',            bg:'var(--yellow)', fg:'#000',        track:'rgba(20,20,20,.25)',   prog:'#000',        btnBg:'#000',        btnFg:'var(--sage)'},
+  {h:'“La IA nos echará una mano”',    bg:'var(--pink)',   fg:'#000',        track:'rgba(20,20,20,.25)',   prog:'#000',        btnBg:'#000',        btnFg:'var(--sage)'},
+  {h:'“Depende de quién la controle”', bg:'var(--red)',    fg:'#000',        track:'rgba(20,20,20,.25)',   prog:'#000',        btnBg:'#000',        btnFg:'var(--olive-l)'},
+  {h:'“Nos complicará la vida”',       bg:'var(--petrol)', fg:'var(--sage)', track:'rgba(20,20,20,.25)',   prog:'var(--sage)', btnBg:'var(--sage)', btnFg:'var(--olive-d)'},
+  {h:'“La IA acabará con nosotras”',   bg:'var(--black)',  fg:'var(--sage)', track:'rgba(203,205,165,.35)', prog:'var(--sage)', btnBg:'var(--sage)', btnFg:'#000'}
+];
+const home = document.getElementById('v-home');
+const termo = document.getElementById('termo');
+const headline = document.getElementById('headline');
+function setTermo(){
+  const v = +termo.value;
+  const s = STATES[Math.min(4, Math.floor(v / 20.01))];
+  const root = document.documentElement.style;
+  root.setProperty('--bg', s.bg); root.setProperty('--fg', s.fg);
+  root.setProperty('--track', s.track); root.setProperty('--prog', s.prog);
+  root.setProperty('--btn-bg', s.btnBg); root.setProperty('--btn-fg', s.btnFg);
+  root.setProperty('--p', v + '%');
+  if (headline.textContent !== s.h) headline.textContent = s.h;
+}
+termo.addEventListener('input', setTermo);
+
+/* ---------- Utilidades ---------- */
+const pad = n => String(n).padStart(2, '0');
+const dur = m => m >= 60 ? (m % 60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m/60} h`) : `${m} min`;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const imgAttr = r => r.src ? `style="background-image:url('${r.src}')"` : '';
+function card(r, i){
+  return `<a class="card" href="#recurso-${i+1}">
+    <div class="img ${r.src ? '' : r.img}" ${imgAttr(r)}><span class="mono">FECHA</span></div>
+    <div class="body">
+      <h3 class="h2">${esc(r.t)}</h3>
+      <p class="author">${esc(r.a)}</p>
+      <div class="tags"><span class="pill">${r.f}</span><span class="pill">${dur(r.m)}</span><span class="pill">${r.mir}</span></div>
+    </div></a>`;
+}
+document.querySelectorAll('[data-pie]').forEach(el => el.appendChild(document.getElementById('pie-tpl').content.cloneNode(true)));
+document.getElementById('home-cards').innerHTML = RES.map(card).join('');
+document.getElementById('news-form').addEventListener('submit', e => { e.preventDefault(); e.target.querySelector('.ok').style.display = 'block'; });
+
+/* ---------- Repositorio ---------- */
+const FILTERS = [
+  {k:'formato', label:'Formato',     opts:['Texto','Artículo','Libro','Vídeo','Podcast','Charla']},
+  {k:'tiempo',  label:'Tiempo',      opts:['Hasta 10 min','Hasta 30 min','Hasta 1 h','Más de 1 h']},
+  {k:'mirada',  label:'Mirada',      opts:['Optimista','Pesimista']},
+  {k:'orden',   label:'Ordenar por', opts:['Más recientes','Duración','Título']}
+];
+const chev = '<svg width="10" height="5" viewBox="0 0 10 5" fill="none" stroke="#cbcda5" stroke-width="1.2" aria-hidden="true"><path d="M.5.5L5 4.5 9.5.5"/></svg>';
+document.getElementById('filters').innerHTML = FILTERS.map(f =>
+  `<div class="sel"><select data-k="${f.k}" aria-label="${f.label}"><option value="">${f.label}</option>${f.opts.map(o => `<option>${o}</option>`).join('')}</select>${chev}</div>`).join('');
+document.getElementById('cats').innerHTML = CATS.map(c =>
+  `<button class="cat" data-cat="${c.n}"><span>${pad(c.n)}</span><br><span>${c.t}</span></button>`).join('');
+
+const state = {cat:1, q:'', formato:'', tiempo:'', mirada:'', orden:''};
+document.getElementById('cats').addEventListener('click', e => {
+  const b = e.target.closest('.cat'); if (!b) return;
+  go('#repositorio-' + b.dataset.cat);
+});
+document.getElementById('filters').addEventListener('change', e => { state[e.target.dataset.k] = e.target.value; renderRepo(); });
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value.toLowerCase(); renderRepo(); });
+
+function inTime(m, t){
+  return !t || (t === 'Hasta 10 min' ? m <= 10 : t === 'Hasta 30 min' ? m <= 30 : t === 'Hasta 1 h' ? m <= 60 : m > 60);
+}
+function renderRepo(){
+  const c = CATS[state.cat - 1];
+  document.querySelectorAll('.cat').forEach(b => b.classList.toggle('on', +b.dataset.cat === state.cat));
+  document.getElementById('cat-desc').textContent = c.d;
+  let list = RES.map((r, i) => [r, i]).filter(([r]) =>
+    r.cats.includes(state.cat) &&
+    (!state.q || (r.t + ' ' + r.a).toLowerCase().includes(state.q)) &&
+    (!state.formato || r.f === state.formato) &&
+    (!state.mirada || r.mir === state.mirada) &&
+    inTime(r.m, state.tiempo));
+  if (state.orden === 'Duración') list.sort((a, b) => a[0].m - b[0].m);
+  if (state.orden === 'Título') list.sort((a, b) => a[0].t.localeCompare(b[0].t));
+  document.getElementById('repo-cards').innerHTML = list.length
+    ? list.map(([r, i]) => card(r, i)).join('')
+    : '<p class="empty">No hay recursos con estos filtros.</p>';
+}
+
+/* ---------- Ficha ---------- */
+function renderRes(i){
+  const r = RES[i]; if (!r) { go('#home'); return; }
+  const c = CATS[r.cats[r.cats.length - 1] - 1];
+  document.getElementById('res-title').textContent = r.t;
+  const img = document.getElementById('res-img');
+  img.className = 'media ' + (r.src ? '' : r.img);
+  img.style.backgroundImage = r.src ? `url('${r.src}')` : '';
+  const cc = document.getElementById('crumb-cat');
+  cc.textContent = pad(c.n) + ' ' + c.t; cc.href = '#repositorio-' + c.n;
+  document.getElementById('crumb-back').href = '#repositorio-' + c.n;
+  document.getElementById('res-meta').innerHTML = [['Autoría', r.a], ['Año', '0000'], ['Formato', r.f], ['Duración', dur(r.m)], ['Mirada', r.mir], ['Categoría', pad(c.n) + ' ' + c.t]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  document.getElementById('rel-cards').innerHTML = RES.map((x, j) => [x, j]).filter(([, j]) => j !== i).slice(0, 3).map(([x, j]) => card(x, j)).join('');
+}
+
+/* ---------- Navegación ---------- */
+function route(hash){
+  const h = (hash || location.hash).replace(/^#/, '') || 'home';
+  let m, view = 'v-home';
+  if (h === 'repositorio') { renderRepo(); view = 'v-repo'; }
+  else if ((m = h.match(/^repositorio-(\d)$/))) { state.cat = +m[1]; renderRepo(); view = 'v-repo'; }
+  else if ((m = h.match(/^recurso-(\d+)$/))) { renderRes(+m[1] - 1); view = 'v-res'; }
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === view));
+  if (view === 'v-home' && h === 'proyecto') document.getElementById('proyecto').scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+function go(h){ try { history.pushState(null, '', h); } catch (_) {} route(h); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const h = a.getAttribute('href'); if (h === '#') return;
+  e.preventDefault(); go(h);
+});
+addEventListener('popstate', () => route());
+setTermo();
+route();
+</script>
+</body>
+</html>
