@@ -531,13 +531,13 @@ function rec(r){
     ${img}
     <div class="body">
       <div>
-        <div class="meta-m mono"><span>${catLabel(r.cat)}</span><span>${r.fecha}</span></div>
+        <div class="meta-m mono"><span>${CATS[r.cat - 1].t}</span><span>${r.fecha}</span></div>
         <span class="title h2">${esc(r.t)}</span>
         <p class="author mono">${esc(r.a)}</p>
       </div>
       <div class="tags"><span class="pill">${esc(r.f)}</span><span class="pill">${dur(r.m)}</span><span class="pill">${esc(r.mir)}</span>${r.p ? `<span class="pill persp">${esc(r.p)}</span>` : ''}</div>
     </div>
-    <span class="mono cat-c">${catLabel(r.cat)}</span>
+    <span class="mono cat-c">${CATS[r.cat - 1].t}</span>
     <span class="mono date">${r.fecha}</span>
   </a>`;
 }
