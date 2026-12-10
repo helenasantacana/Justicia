@@ -510,8 +510,8 @@ const FILTERS = {
   mirada:     {label:'Mirada',      opts:['Optimista','Desconfiado/a','Escéptico/a','Pesimista']},
   perspectiva:{label:'Perspectiva', opts:PERSP, hash:true}
 };
-/* Categoría que se abre por defecto en el directorio según la posición del termómetro */
-const TERMO_CAT = [1, 2, 3, 4];
+/* Categoría que se abre por defecto en el directorio */
+const CAT_DEFECTO = 1;
 const MAXMIN = {'1 min':1, '10 min':10, '30 min':30, '1 h':60};
 const PAGE = 5;
 
@@ -764,7 +764,7 @@ $('res-link').addEventListener('click', e => { if ($('res-link').getAttribute('h
 const EST = [
   ['Home', [['#home', 'Home'], ['#demo-termo-1', 'Termómetro posición 1'], ['#demo-termo-2', 'Termómetro posición 2'], ['#demo-termo-3', 'Termómetro posición 3'], ['#demo-termo-4', 'Termómetro posición 4'], ['#demo-menu', 'Menú móvil abierto (en móvil)']]],
   ['Newsletter', [['#newsletter', 'Vacío'], ['#demo-news-vacio', 'Error: sin correo'], ['#demo-news-error', 'Error: correo no válido'], ['#demo-news-privacidad', 'Error: sin aceptar privacidad'], ['#demo-news-enviado', 'Enviado']]],
-  ['Directorio', [['#repositorio', 'Categoría por defecto (según el termómetro)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
+  ['Directorio', [['#repositorio', 'Categoría por defecto (01)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
   ['Ficha', [['#recurso-2', 'Con imagen y perspectiva'], ['#recurso-1', 'Con imagen, sin perspectiva'], ['#recurso-6', 'Sin imagen, con perspectiva'], ['#recurso-9', 'Sin imagen ni perspectiva, título largo'], ['#recurso-11', 'Título y autoría largos']]],
   ['Otros', [['#no-existe', 'Página 404']]]
 ];
@@ -809,8 +809,8 @@ function route(){
   if (DEMOS[h]) [h, after] = DEMOS[h];
   if (h === 'home' || h === 'proyecto' || h === 'newsletter') show('v-home', h === 'home' ? null : h);
   else if (h === 'repositorio' || (m = h.match(/^repositorio-([1-5])$/))) {
-    /* Siempre hay una categoría: si no viene en el enlace, la de la posición del termómetro */
-    state.cat = m ? +m[1] : TERMO_CAT[termoPos - 1]; state.shown = PAGE; state.filtOpen = false; state.open.perspectiva = true;
+    /* Siempre hay una categoría seleccionada: si no viene en el enlace, la 01 */
+    state.cat = m ? +m[1] : CAT_DEFECTO; state.shown = PAGE; state.filtOpen = false; state.open.perspectiva = true;
     Object.keys(FILTERS).forEach(k => state[k] = []);
     renderRepo(); show('v-repo');
   }
