@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JusticIA</title>
+<meta name="claude:search" content="Prototipo navegable de JusticIA, un repositorio de recursos críticos sobre inteligencia artificial. Incluye una portada con un termómetro de opinión de cuatro posiciones, un directorio con categorías y filtros, y fichas de recurso. Diseño editorial sobre fondo amarillo con texto gris verdoso y fotos tratadas en duotono.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
@@ -361,7 +362,7 @@ const catLabel = n => 'Categoría ' + pad(n);
 
 function rec(r){
   const i = RES.indexOf(r) + 1;
-  return `<a class="rec" href="#recurso/${i}">
+  return `<a class="rec" href="#recurso-${i}">
     <img class="img" src="${r.img}" alt="" loading="lazy">
     <div class="body">
       <div>
@@ -427,7 +428,7 @@ document.querySelectorAll('[data-group]').forEach(g => {
 $('cats').addEventListener('click', e => {
   const b = e.target.closest('.cat'); if (!b) return;
   const n = +b.dataset.cat;
-  location.hash = state.cat === n ? '#repositorio' : '#repositorio/' + n;   /* volver a pulsar = ver todo */
+  location.hash = state.cat === n ? '#repositorio' : '#repositorio-' + n;   /* volver a pulsar = ver todo */
 });
 document.querySelector('.side-f').addEventListener('click', e => {
   const c = e.target.closest('[data-clear]');
@@ -474,7 +475,7 @@ function renderRes(i){
   $('res-img').src = r.big || r.img;
   $('res-img').alt = 'Imagen del recurso: ' + r.t;
   $('crumb-cat').textContent = pad(c.n) + ' ' + c.t;
-  $('crumb-cat').href = $('rel-cat').href = '#repositorio/' + c.n;
+  $('crumb-cat').href = $('rel-cat').href = '#repositorio-' + c.n;
   $('res-link').href = r.url;
   $('res-meta').innerHTML = [['AUTORÍA', r.a], ['AÑO', r.y], ['FORMATO', r.f], ['DURACIÓN', dur(r.m)], ['MIRADA', r.mir]]
     .map(([k, v]) => `<div><dt class="mono">${k}</dt><dd class="text">${esc(v)}</dd></div>`).join('');
@@ -487,15 +488,15 @@ function renderRes(i){
 $('res-link').addEventListener('click', e => { if ($('res-link').getAttribute('href') === '#') e.preventDefault(); });
 
 /* =========================================================
-   NAVEGACIÓN (#home · #repositorio · #repositorio/2 · #recurso/3)
+   NAVEGACIÓN (#home · #repositorio · #repositorio-2 · #recurso-3)
    ========================================================= */
 function route(){
-  const h = location.hash.replace(/^#\/?/, '') || 'home';
+  const h = location.hash.replace(/^#/, '') || 'home';
   let m, view = 'v-home';
   document.title = 'JusticIA';
   if (h === 'repositorio') { state.cat = 0; renderRepo(); view = 'v-repo'; }
-  else if ((m = h.match(/^repositorio\/(\d)$/))) { state.cat = +m[1]; renderRepo(); view = 'v-repo'; }
-  else if ((m = h.match(/^recurso\/(\d+)$/))) { if (!renderRes(+m[1])) return; view = 'v-res'; }
+  else if ((m = h.match(/^repositorio-(\d)$/))) { state.cat = +m[1]; renderRepo(); view = 'v-repo'; }
+  else if ((m = h.match(/^recurso-(\d+)$/))) { if (!renderRes(+m[1])) return; view = 'v-res'; }
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === view));
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', (a.dataset.nav === 'repo') === (view !== 'v-home')));
   if (h === 'proyecto') $('proyecto').scrollIntoView();
