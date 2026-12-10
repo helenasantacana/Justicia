@@ -26,7 +26,7 @@ Tot el contingut provisional és al principi del `<script>` d'`index.html`:
 - `TERMO`: les 4 frases del termòmetre.
 - `REFS`: les persones referents.
 
-Les imatges són a `img/` i ja porten el tractament groc del Figma.
+Les imatges són a `img/` en escala de grisos; el color (multiply sobre el fons) el posa el CSS, així canvia amb el termòmetre.
 
 ## Pendent
 

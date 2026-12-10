@@ -19,8 +19,8 @@
 :root{
   --bg:#fae18f;          /* fondo amarillo */
   --ink:#697473;         /* texto, líneas, botones */
-  --ink-soft:rgba(105,116,115,.35);
-  --ink-hover:rgba(105,116,115,.12);
+  --ink-soft:color-mix(in srgb,var(--ink) 35%,transparent);
+  --ink-hover:color-mix(in srgb,var(--ink) 12%,transparent);
   --sans:'Plus Jakarta Sans',system-ui,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
   --pad:16px;
@@ -31,13 +31,19 @@
   /* Estilos de texto: Mobile/… */
   :root{--display:36px; --h1:22px; --h2:16px}
 }
+/* El fondo y la tinta cambian con el termómetro (solo en la home) y transicionan suavemente */
+@property --bg{syntax:'<color>';inherits:true;initial-value:#fae18f}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#697473}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;transition:--bg .7s ease,--ink .7s ease}
+h1,h2,h3{font-weight:inherit}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:500;font-size:15px;line-height:1.25;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;text-align:inherit}
 img{display:block;max-width:100%}
+.img,.media{mix-blend-mode:multiply}
+html.dark .img,html.dark .media{mix-blend-mode:screen;opacity:.85}
 [hidden]{display:none!important}
 ul{list-style:none}
 :focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
@@ -53,9 +59,10 @@ ul{list-style:none}
 /* ---------- Nav (Por defecto · Hover · Actual) + menú móvil (Cerrado · Abierto) ---------- */
 .nav{display:flex;justify-content:space-between;align-items:center;height:49px;padding:0 var(--pad);font-size:15px;position:relative;z-index:20}
 .nav .links{display:flex;justify-content:space-between;flex:1}
-.nav a{padding:4px 0;border-bottom:1px solid transparent;transition:border-color .15s}
-.nav a:hover{border-bottom-color:var(--ink-soft)}
-.nav a.on{border-bottom-color:currentColor}
+.nav a{display:inline-flex;align-items:center;gap:7px;padding:4px 0}
+.nav a::before{content:'';width:7px;height:7px;border-radius:50%;border:1px solid currentColor;opacity:0;transform:scale(.4);transition:opacity .2s,transform .2s,background .2s}
+.nav a:hover::before{opacity:1;transform:none}
+.nav a.on::before{opacity:1;transform:none;background:currentColor}
 .menu-btn{display:none;font-size:15px;padding:4px 0}
 .menu{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:0 var(--pad) 24px;transform:translateY(-100%);visibility:hidden;transition:transform .3s cubic-bezier(.3,.7,.3,1),visibility 0s .3s}
 .menu.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.3,.7,.3,1)}
@@ -94,15 +101,16 @@ ul{list-style:none}
 .rec-head,.rec{display:grid;grid-template-columns:206px minmax(0,1fr) 200px 70px;column-gap:20px}
 .rec-head{border-top:1px solid var(--ink);padding:11px 0 10px}
 .rec-head span:last-child,.rec .date{text-align:right}
-.rec{border-top:1px solid var(--ink);padding:16px 0;align-items:stretch;transition:background .15s}
-.rec:hover{background:var(--ink-hover)}
-.rec:focus-visible{outline-offset:-1px}
-.rec .img{width:206px;height:126px;object-fit:cover;transition:filter .2s}
-.rec:hover .img{filter:contrast(1.08)}
+.rec{border-top:1px solid var(--ink);padding:16px 0;align-items:stretch;transition:background .25s,color .25s,box-shadow .25s}
+/* Hover: la fila se invierte como una plancha de imprenta (tinta de fondo, texto en el color del fondo) */
+.rec:hover,.rec:focus-visible{background:var(--ink);color:var(--bg);box-shadow:-10px 0 0 var(--ink),10px 0 0 var(--ink);outline:none}
+.rec:hover .pill,.rec:focus-visible .pill{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.rec:hover .pill.persp,.rec:focus-visible .pill.persp{background:transparent;color:var(--bg);border-color:var(--bg)}
+.rec:hover .img,.rec:focus-visible .img{mix-blend-mode:normal;opacity:1}
+.rec .img{width:206px;height:126px;object-fit:cover}
 .noimg{display:flex;align-items:flex-end;padding:10px;background:var(--ink-hover);border:1px solid var(--ink-soft)}
 .rec .body{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 .rec .title{display:block}
-.rec:hover .title{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .rec .author{margin-top:10px}
 .rec .meta-m{display:none}
 .list-end{border-top:1px solid var(--ink)}
@@ -284,7 +292,18 @@ ul{list-style:none}
   .e404,.estados{padding-top:24px}
   .estados section{grid-template-columns:1fr;gap:10px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Carga por bloques: cada bloque entra al aparecer en pantalla; las fotos se revelan al cargar */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+img.img,img.media{opacity:0;transition:opacity .6s ease}
+img.img.ok,img.media.ok{opacity:1}
+html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+/* Directorio en escritorio: cada columna con su propio scroll */
+@media (min-width:761px){
+  .repo{height:calc(100vh - 49px)}
+  .side-f,.content{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink-soft) transparent}
+}
 </style>
 </head>
 <body>
@@ -324,7 +343,7 @@ ul{list-style:none}
     </div>
   </section>
 
-  <section class="intro">
+  <section class="reveal intro">
     <div>
       <div class="lead"><p class="h1">Sea cual sea tu respuesta, JusticIA no te dirá qué pensar. Te da recursos para que lo decidas tú, mirando sus impactos en el planeta, el trabajo, la igualdad, la democracia y el relato.</p></div>
       <a class="btn" href="#repositorio">Explorar el repositorio</a>
@@ -332,22 +351,22 @@ ul{list-style:none}
     <p class="side text">Texto breve: qué es JusticIA y por qué existe: un repositorio de recursos críticos sobre inteligencia artificial impulsado por ONGAWA. Texto provisional.</p>
   </section>
 
-  <section class="ultimos" aria-labelledby="ult-t">
+  <section class="reveal ultimos" aria-labelledby="ult-t">
     <span class="mono" id="ult-t">ÚLTIMOS RECURSOS</span>
     <div id="home-list"></div>
     <a class="btn ghost more" href="#repositorio">Ver todo el repositorio</a>
   </section>
 
-  <section class="referentes" aria-labelledby="ref-t">
+  <section class="reveal referentes" aria-labelledby="ref-t">
     <p class="h2"><span class="tit" id="ref-t">Referentes</span>Hay muchos humanos detrás de la IA, algunas la estudian, otras la cuestionan, otras la desarrollan... Aquí puedes conocer a una parte de esas personas referentes, y también organizaciones, para que puedas explorar más allá, quizá mañana tú también aparezcas en el listado.</p>
     <ul class="refs mono" id="refs"></ul>
   </section>
 
-  <section class="proyecto" id="proyecto">
+  <section class="reveal proyecto" id="proyecto">
     <p class="h2">Texto extenso, 1 o 2 columnas, a definir: cómo se seleccionan los recursos, quién hace la curaduría y cada cuánto se actualiza. Texto provisional a sustituir. Texto extenso: cómo se seleccionan los recursos, quién hace la curaduría y cada cuánto se actualiza. Texto provisional a sustituir.</p>
   </section>
 
-  <section class="news" id="newsletter">
+  <section class="reveal news" id="newsletter">
     <form id="news-form" novalidate>
       <p class="h2">Recibe un correo de vez en cuando con lo último que entra en el repositorio.</p>
       <div class="field" id="f-mail">
@@ -506,7 +525,7 @@ const catLabel = n => 'Categoría ' + pad(n);
 function rec(r){
   const img = r.img ? `<img class="img" src="${r.img}" alt="" loading="lazy">`
                     : `<div class="img noimg mono" aria-hidden="true">${esc(r.f)}</div>`;
-  return `<a class="rec" href="#recurso-${r.id}">
+  return `<a class="rec reveal" href="#recurso-${r.id}">
     ${img}
     <div class="body">
       <div>
@@ -522,6 +541,28 @@ function rec(r){
 }
 const recHead = '<div class="rec-head mono" aria-hidden="true"><span></span><span>Título</span><span>Categoría</span><span>Fecha</span></div>';
 const list = rs => rs.map(rec).join('') + '<div class="list-end"></div>';
+
+/* =========================================================
+   CARGA POR BLOQUES (aparecen al entrar en pantalla)
+   ========================================================= */
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  let i = 0;
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    el.style.setProperty('--d', Math.min(i++ * .07, .5) + 's');
+    el.classList.add('in');
+    io.unobserve(el);
+    el.addEventListener('transitionend', () => { el.classList.remove('reveal', 'in'); el.style.removeProperty('--d'); }, {once:true});
+  });
+}, {rootMargin:'0px 0px -6% 0px'}) : null;
+function reveal(){
+  document.querySelectorAll('.reveal:not(.in)').forEach(el => io ? io.observe(el) : el.classList.remove('reveal'));
+  document.querySelectorAll('img.img:not(.ok), img.media:not(.ok)').forEach(img => {
+    if (img.complete && img.naturalWidth) img.classList.add('ok');
+    else img.addEventListener('load', () => img.classList.add('ok'), {once:true});
+  });
+}
 
 /* =========================================================
    MENÚ MÓVIL
@@ -542,6 +583,18 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.cont
 /* =========================================================
    HOME
    ========================================================= */
+/* Colores de la página según la posición del termómetro (solo en la home) */
+const THEMES = [
+  {bg:'#fae18f', ink:'#697473'},   /* 1 · amarillo */
+  {bg:'#f6c7bb', ink:'#5d6766'},   /* 2 · rosa */
+  {bg:'#d2502a', ink:'#241f1c'},   /* 3 · rojo */
+  {bg:'#171717', ink:'#cbcda5'}    /* 4 · negro */
+];
+function applyTheme(p){
+  const t = THEMES[p - 1], root = document.documentElement;
+  root.style.setProperty('--bg', t.bg); root.style.setProperty('--ink', t.ink);
+  root.classList.toggle('dark', p === 4);
+}
 const termo = $('termo'), quote = $('quote'), val = $('termo-val');
 let termoPos = 0;
 function setTermo(p, animate){
@@ -552,6 +605,7 @@ function setTermo(p, animate){
   val.style.width = (s.w / 935 * 100) + '%';
   if (p === termoPos) return;
   termoPos = p;
+  if ($('v-home').classList.contains('on')) applyTheme(p);
   try { localStorage.setItem('justicia-termo', p); } catch (_) {}
   const show = () => { quote.textContent = s.q; quote.style.maxWidth = s.mw + 'px'; };
   if (!animate) { show(); return; }
@@ -664,6 +718,7 @@ function renderRepo(){
   $('load').innerHTML = rs.length > shown.length
     ? `<span class="mono">Mostrando ${shown.length} de ${rs.length}</span><button class="btn" type="button" data-act="more">Cargar más</button>`
     : (rs.length > PAGE ? `<span class="mono">Mostrando ${rs.length} de ${rs.length}</span>` : '');
+  reveal();
 }
 document.querySelector('#v-repo .lista').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -684,7 +739,8 @@ function renderRes(id){
   const img = $('res-img'), src = r.big || r.img;
   img.hidden = !src;
   $('principal').classList.toggle('sin-img', !src);
-  if (src) { img.src = src; img.alt = 'Imagen del recurso: ' + r.t; }
+  if (src && img.getAttribute('src') !== src) { img.classList.remove('ok'); img.src = src; }
+  if (src) img.alt = 'Imagen del recurso: ' + r.t;
   $('crumb-cat').textContent = pad(c.n) + ' ' + c.t;
   $('crumb-cat').href = $('rel-cat').href = '#repositorio-' + c.n;
   $('res-link').href = r.url;
@@ -738,7 +794,10 @@ function show(view, scrollTo){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === view));
   const nav = view === 'v-repo' || view === 'v-res' ? 'repo' : view === 'v-home' ? 'home' : '';
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
+  applyTheme(view === 'v-home' ? termoPos : 1);
+  document.querySelector('#v-repo .content').scrollTop = 0;
   if (scrollTo) $(scrollTo).scrollIntoView(); else window.scrollTo(0, 0);
+  reveal();
 }
 function route(){
   let h = location.hash.replace(/^#/, '') || 'home', m, after;
