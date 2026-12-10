@@ -7,9 +7,10 @@ Fet a partir del disseny **V3** del Figma JUSTIC-IA (pàgina «Finals»: Home ·
 ## Què funciona
 
 - **Home** amb el termòmetre de 4 posicions: en moure'l canvia la frase. Recorda la posició triada.
-- **Repositori** (`#repositorio`, `#repositorio-2`…): les categories i els filtres de Formato, Tiempo i Mirada filtren de debò. Tornar a clicar una categoria mostra tot el repositori.
+- **Repositori** (`#repositorio`, `#repositorio-2`…): categories, filtres de Formato, Tiempo, Mirada i Perspectiva (desplegable amb hashtags), filtres actius amb «Borrar filtros», estat sense resultats i «Cargar más». En mòbil els filtres es pleguen sota «Filtros».
 - **Fitxa de recurs** (`#recurso-1`…): engrunes, dades, «Ir al recurso» i «Más en esta categoría».
-- Newsletter amb validació (encara no envia res).
+- Newsletter amb estats de buit, error i enviat (encara no envia res).
+- Menú mòbil, pàgina 404 i una pàgina `#estados` amb enllaços directes a cada estat per revisar-los.
 - Responsive: a partir de 760 px es fa servir el disseny mòbil.
 
 ## Com veure-ho
