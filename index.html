@@ -126,7 +126,13 @@ ul{list-style:none}
 .track .bgl{position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink-soft)}
 .track .val{position:absolute;left:0;top:-1px;height:3px;background:var(--ink);transition:width .35s cubic-bezier(.3,.7,.3,1)}
 .track:hover .val{height:5px;top:-2px}
-.track .ends{position:absolute;left:0;right:0;top:6px;display:flex;justify-content:space-between}
+.track .ends{position:absolute;left:0;right:0;top:6px;height:16px}
+/* Los 4 valores del termómetro, alineados con el final de la barra de cada posición */
+.track .ends span{position:absolute;top:0;white-space:nowrap;opacity:.55;transition:opacity .2s}
+.track .ends span.on{opacity:1}
+.track .ends span:first-child{left:0}
+.track .ends span:last-child{right:0}
+.track .ends span:nth-child(2),.track .ends span:nth-child(3){transform:translateX(-50%)}
 .track input{position:absolute;left:0;top:-12px;width:100%;height:30px;margin:0;opacity:0;cursor:pointer}
 .track input:focus-visible+.focus{position:absolute;inset:-14px -8px 0;outline:1.5px solid var(--ink);border-radius:4px}
 
@@ -192,6 +198,7 @@ ul{list-style:none}
 .content{padding:60px var(--pad) 100px}
 .content .enc{min-height:192px;margin-bottom:100px}
 .content .enc .mono{display:block;margin-bottom:16px}
+.content .enc .h1{max-width:900px}
 .status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:30px;margin-bottom:12px}
 .status .count{margin-right:4px}
 .active-f{display:flex;flex-wrap:wrap;gap:6px}
@@ -203,8 +210,6 @@ ul{list-style:none}
 
 /* ================= FICHA ================= */
 .ficha{padding:60px var(--pad) 100px}
-.crumb{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px}
-.crumb a:hover{text-decoration:underline}
 .ficha .display{max-width:1171px;overflow-wrap:break-word}
 .principal{display:grid;grid-template-columns:695px minmax(0,1fr);gap:22px;margin-top:100px}
 .principal.sin-img{grid-template-columns:minmax(0,691px)}
@@ -213,6 +218,8 @@ ul{list-style:none}
 .principal .resumen p.h2{max-width:691px;margin-bottom:20px}
 .metas{display:grid;grid-template-columns:repeat(var(--cols,5),1fr);gap:22px;margin-top:100px}
 .metas div{border-top:1px solid var(--ink-soft);padding-top:10px;display:flex;flex-direction:column;gap:10px}
+.metas a{text-decoration:underline;text-underline-offset:3px}
+.metas a:hover{text-decoration-thickness:2px}
 .rel{margin-top:100px}
 .rel-head{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ink);padding:10px 0 12px}
 .rel-head a:hover{text-decoration:underline}
@@ -249,6 +256,7 @@ ul{list-style:none}
   .termo .ask{margin-bottom:40px;font-size:15px}
   .quote{min-height:calc(5 * 1.11em)}
   .slider{margin-top:40px}
+  .track .ends{font-size:10px;letter-spacing:.04em}
   .intro{grid-template-columns:1fr;gap:24px;padding-bottom:64px}
   .intro .lead,.intro .side{border-top:0;padding-top:0}
   .intro .lead{margin-bottom:24px}
@@ -284,7 +292,6 @@ ul{list-style:none}
   .hashes{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* Ficha / Mobile */
   .ficha{padding-top:24px}
-  .crumb{margin-bottom:16px}
   .principal,.principal.sin-img{grid-template-columns:1fr;margin-top:24px;gap:24px}
   .metas{grid-template-columns:1fr;gap:0;margin-top:40px}
   .metas div{padding:10px 0 12px;gap:6px}
@@ -335,7 +342,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
         <div class="track">
           <div class="bgl"></div>
           <div class="val" id="termo-val"></div>
-          <div class="ends mono" aria-hidden="true"><span>Optimista</span><span>Pesimista</span></div>
+          <div class="ends mono" id="termo-ends" aria-hidden="true"></div>
           <input id="termo" type="range" min="1" max="4" step="1" value="1">
           <span class="focus"></span>
         </div>
@@ -352,7 +359,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
   </section>
 
   <section class="reveal ultimos" aria-labelledby="ult-t">
-    <span class="mono" id="ult-t">ÚLTIMOS RECURSOS</span>
+    <span class="mono" id="ult-t">ÚLTIMOS RECURSOS · <span id="ult-mirada"></span></span>
     <div id="home-list"></div>
     <a class="btn ghost more" href="#repositorio">Ver todo el repositorio</a>
   </section>
@@ -419,7 +426,6 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 <!-- ================= FICHA ================= -->
 <main id="v-res" class="view">
   <article class="ficha">
-    <p class="crumb mono"><a href="#repositorio">← Directorio</a><span>/</span><a href="#repositorio" id="crumb-cat"></a></p>
     <h1 class="display" id="res-title"></h1>
     <div class="principal" id="principal">
       <img class="media" id="res-img" alt="">
@@ -497,10 +503,10 @@ const REFS = Array.from({length:10}, () => ['Jose Ignacio Latorre', 'Experto en 
 
 /* Termómetro: 4 posiciones (componente Termómetro, Posición=1..4) */
 const TERMO = [
-  {q:'“La IA es genial, encuentra soluciones más rápido que nadie, y me hace los trabajos”', w:80, mw:1055},
-  {q:'“Está bien, pero con precaución porque hay que ahorrar agua”', w:303, mw:1171},
-  {q:'“Tendrá alguna repercusión en algunas tareas, pero no podrá ser mejor que un ser humano”', w:660, mw:1171},
-  {q:'“La IA lo va destrozar todo: trabajo, relaciones, planeta...”', w:935, mw:1027}
+  {mir:'Optimista',     q:'“La IA es genial, encuentra soluciones más rápido que nadie, y me hace los trabajos”', w:80, mw:1055},
+  {mir:'Desconfiado/a', q:'“Está bien, pero con precaución porque hay que ahorrar agua”', w:303, mw:1171},
+  {mir:'Escéptico/a',   q:'“Tendrá alguna repercusión en algunas tareas, pero no podrá ser mejor que un ser humano”', w:660, mw:1171},
+  {mir:'Pesimista',     q:'“La IA lo va destrozar todo: trabajo, relaciones, planeta...”', w:935, mw:1027}
 ];
 
 /* Filtros de la columna izquierda. hash: Hashtags dentro de un Desplegable; single: solo una opción */
@@ -510,8 +516,8 @@ const FILTERS = {
   mirada:     {label:'Mirada',      opts:['Optimista','Desconfiado/a','Escéptico/a','Pesimista']},
   perspectiva:{label:'Perspectiva', opts:PERSP, hash:true}
 };
-/* Categoría que se abre por defecto en el directorio */
-const CAT_DEFECTO = 1;
+/* Color neutro del directorio y de las fichas (el termómetro solo cambia el color de la home) */
+const NEUTRO = {bg:'#f1efe8', ink:'#697473'};
 const MAXMIN = {'1 min':1, '10 min':10, '30 min':30, '1 h':60};
 const PAGE = 5;
 
@@ -593,9 +599,18 @@ const THEMES = [
   {bg:'#103639', ink:'#cbcda5'}    /* 4 · verde casi negro (V3 › Home 204:1965) */
 ];
 function applyTheme(p){
-  const t = THEMES[p - 1], root = document.documentElement;
+  const t = p ? THEMES[p - 1] : NEUTRO, root = document.documentElement;
   root.style.setProperty('--bg', t.bg); root.style.setProperty('--ink', t.ink);
   root.classList.toggle('dark', p >= 3);
+}
+/* Los 4 valores bajo la barra: cada uno al final de la barra de su posición */
+$('termo-ends').innerHTML = TERMO.map((s, i) => `<span${i && i < 3 ? ` style="left:${s.w / 935 * 100}%"` : ''}>${s.mir}</span>`).join('');
+/* «Últimos recursos» de la home: solo los de la mirada elegida en el termómetro */
+function renderHomeList(p){
+  const m = TERMO[p - 1].mir;
+  $('ult-mirada').textContent = 'MIRADA ' + m.toUpperCase();
+  $('home-list').innerHTML = list(RES.filter(r => r.mir === m).slice(0, 5));
+  reveal();
 }
 const termo = $('termo'), quote = $('quote'), val = $('termo-val');
 let termoPos = 0;
@@ -605,9 +620,11 @@ function setTermo(p, animate){
   termo.value = p;
   termo.setAttribute('aria-valuetext', s.q);
   val.style.width = (s.w / 935 * 100) + '%';
+  document.querySelectorAll('#termo-ends span').forEach((el, i) => el.classList.toggle('on', i === p - 1));
   if (p === termoPos) return;
   termoPos = p;
   if ($('v-home').classList.contains('on')) applyTheme(p);
+  renderHomeList(p);
   try { localStorage.setItem('justicia-termo', p); } catch (_) {}
   const show = () => { quote.textContent = s.q; quote.style.maxWidth = s.mw + 'px'; };
   if (!animate) { show(); return; }
@@ -618,7 +635,6 @@ termo.addEventListener('input', () => setTermo(+termo.value, true));
 let saved = 1; try { saved = +localStorage.getItem('justicia-termo') || 1; } catch (_) {}
 setTermo(saved, false);
 
-$('home-list').innerHTML = list(RES.slice(0, 5));
 $('refs').innerHTML = REFS.map(([n, d]) => `<li class="ref"><span>+</span><span>${n}<br>${d}</span></li>`).join('');
 
 /* Newsletter: vacío · error · enviado */
@@ -645,7 +661,7 @@ $('news-again').addEventListener('click', () => { news.classList.remove('sent');
 /* =========================================================
    REPOSITORIO
    ========================================================= */
-const state = {cat:1, formato:[], tiempo:[], mirada:[], perspectiva:[], shown:PAGE, open:{perspectiva:true}, filtOpen:false};
+const state = {cat:0, formato:[], tiempo:[], mirada:[], perspectiva:[], shown:PAGE, open:{perspectiva:true}, filtOpen:false};
 
 $('cats').innerHTML = CATS.map(c => `<button class="cat" data-cat="${c.n}" aria-pressed="false">${c.t}</button>`).join('');
 $('filters').innerHTML = Object.entries(FILTERS).map(([k, f]) => f.hash
@@ -661,7 +677,9 @@ $('filters').innerHTML = Object.entries(FILTERS).map(([k, f]) => f.hash
 $('cats').addEventListener('click', e => {
   const b = e.target.closest('.cat'); if (!b) return;
   const n = +b.dataset.cat;
-  if (state.cat !== n) location.hash = '#repositorio-' + n;
+  /* Pulsar la categoría activa la deselecciona */
+  if (state.cat === n) { state.cat = 0; state.shown = PAGE; history.replaceState(null, '', '#repositorio'); renderRepo(); }
+  else location.hash = '#repositorio-' + n;
 });
 function toggleFilter(k, v){
   const s = state[k];
@@ -689,8 +707,12 @@ function filtered(){
 }
 function renderRepo(){
   const c = CATS[state.cat - 1];
-  $('cat-num').textContent = catLabel(c.n);
-  $('cat-title').textContent = c.h;
+  const active = Object.keys(FILTERS).flatMap(k => state[k].map(v => [k, v]));
+  /* Sin ningún filtro: en lugar del H1, una indicación para que el usuario filtre */
+  const vacio = !c && !active.length;
+  $('cat-num').textContent = c ? catLabel(c.n) : vacio ? 'DIRECTORIO' : 'TODAS LAS CATEGORÍAS';
+  $('cat-title').textContent = c ? c.h : vacio ? 'Elige una categoría o aplica algún filtro para ver los recursos.' : 'Recursos de todas las categorías';
+  $('cat-title').className = vacio ? 'h1' : 'display';
   document.querySelectorAll('.cat').forEach(b => { const on = +b.dataset.cat === state.cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('#filters [data-k]').forEach(b => {
     const on = state[b.dataset.k].includes(b.dataset.v);
@@ -703,7 +725,6 @@ function renderRepo(){
     d.querySelector('.sign').textContent = open ? '−' : '+';
     d.querySelector('.n').textContent = n && !open ? ` (${n})` : '';
   });
-  const active = Object.keys(FILTERS).flatMap(k => state[k].map(v => [k, v]));
   $('side-f').classList.toggle('open', state.filtOpen);
   $('filt-toggle').setAttribute('aria-expanded', state.filtOpen);
   $('filt-toggle').querySelector('.sign').textContent = state.filtOpen ? '−' : '+';
@@ -712,6 +733,8 @@ function renderRepo(){
     `<button data-k="${k}" data-v="${esc(v)}" aria-label="Quitar filtro ${esc(v)}">${FILTERS[k].hash ? hashtag(v) : esc(v)}<span aria-hidden="true">×</span></button>`).join('');
   $('clear-all').hidden = !active.length;
 
+  $('v-repo').querySelector('.status').hidden = vacio;
+  if (vacio) { $('repo-list').innerHTML = ''; $('load').innerHTML = ''; return; }
   const rs = filtered(), shown = rs.slice(0, state.shown);
   $('count').textContent = rs.length + (rs.length === 1 ? ' recurso' : ' recursos');
   $('repo-list').innerHTML = rs.length ? recHead + list(shown)
@@ -743,10 +766,10 @@ function renderRes(id){
   $('principal').classList.toggle('sin-img', !src);
   if (src && img.getAttribute('src') !== src) { img.classList.remove('ok'); img.src = src; }
   if (src) img.alt = 'Imagen del recurso: ' + r.t;
-  $('crumb-cat').textContent = pad(c.n) + ' ' + c.t;
-  $('crumb-cat').href = $('rel-cat').href = '#repositorio-' + c.n;
+  $('rel-cat').href = '#repositorio-' + c.n;
   $('res-link').href = r.url;
-  const metas = [['AUTORÍA', esc(r.a)], ['AÑO', r.y], ['FORMATO', esc(r.f)], ['DURACIÓN', dur(r.m)], ['MIRADA', esc(r.mir)]];
+  /* La categoría (antes en el breadcrumb) va con el resto de metadatos */
+  const metas = [['CATEGORÍA', `<a href="#repositorio-${c.n}">${c.t}</a>`], ['AUTORÍA', esc(r.a)], ['AÑO', r.y], ['FORMATO', esc(r.f)], ['DURACIÓN', dur(r.m)], ['MIRADA', esc(r.mir)]];
   if (r.p) metas.push(['PERSPECTIVA', esc(r.p)]);
   $('res-meta').style.setProperty('--cols', metas.length);
   $('res-meta').innerHTML = metas.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd class="text">${v}</dd></div>`).join('');
@@ -762,9 +785,9 @@ $('res-link').addEventListener('click', e => { if ($('res-link').getAttribute('h
    ESTADOS (página de revisión: #estados)
    ========================================================= */
 const EST = [
-  ['Home', [['#home', 'Home'], ['#demo-termo-1', 'Termómetro posición 1'], ['#demo-termo-2', 'Termómetro posición 2'], ['#demo-termo-3', 'Termómetro posición 3'], ['#demo-termo-4', 'Termómetro posición 4'], ['#demo-menu', 'Menú móvil abierto (en móvil)']]],
+  ['Home', [['#home', 'Home'], ['#demo-termo-1', 'Termómetro posición 1'], ['#demo-termo-2', 'Termómetro posición 2'], ['#demo-termo-3', 'Termómetro posición 3'], ['#demo-termo-4', 'Termómetro posición 4'], ['#repositorio', 'Directorio: siempre en color neutro'], ['#demo-menu', 'Menú móvil abierto (en móvil)']]],
   ['Newsletter', [['#newsletter', 'Vacío'], ['#demo-news-vacio', 'Error: sin correo'], ['#demo-news-error', 'Error: correo no válido'], ['#demo-news-privacidad', 'Error: sin aceptar privacidad'], ['#demo-news-enviado', 'Enviado']]],
-  ['Directorio', [['#repositorio', 'Categoría por defecto (01)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
+  ['Directorio', [['#repositorio', 'Sin filtros (por defecto)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
   ['Ficha', [['#recurso-2', 'Con imagen y perspectiva'], ['#recurso-1', 'Con imagen, sin perspectiva'], ['#recurso-6', 'Sin imagen, con perspectiva'], ['#recurso-9', 'Sin imagen ni perspectiva, título largo'], ['#recurso-11', 'Título y autoría largos']]],
   ['Otros', [['#no-existe', 'Página 404']]]
 ];
@@ -796,7 +819,7 @@ function show(view, scrollTo){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === view));
   const nav = view === 'v-repo' || view === 'v-res' ? 'repo' : view === 'v-home' ? 'home' : '';
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
-  applyTheme(view === 'v-home' ? termoPos : 1);
+  applyTheme(view === 'v-home' ? termoPos : 0);
   document.querySelector('#v-repo .content').scrollTop = 0;
   if (scrollTo) $(scrollTo).scrollIntoView(); else window.scrollTo(0, 0);
   reveal();
@@ -809,8 +832,8 @@ function route(){
   if (DEMOS[h]) [h, after] = DEMOS[h];
   if (h === 'home' || h === 'proyecto' || h === 'newsletter') show('v-home', h === 'home' ? null : h);
   else if (h === 'repositorio' || (m = h.match(/^repositorio-([1-5])$/))) {
-    /* Siempre hay una categoría seleccionada: si no viene en el enlace, la 01 */
-    state.cat = m ? +m[1] : CAT_DEFECTO; state.shown = PAGE; state.filtOpen = false; state.open.perspectiva = true;
+    /* Por defecto no hay ningún filtro ni categoría seleccionados */
+    state.cat = m ? +m[1] : 0; state.shown = PAGE; state.filtOpen = false; state.open.perspectiva = true;
     Object.keys(FILTERS).forEach(k => state[k] = []);
     renderRepo(); show('v-repo');
   }
