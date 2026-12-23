@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JusticIA</title>
-<meta name="claude:search" content="Prototipo navegable de JusticIA, un repositorio de recursos críticos sobre inteligencia artificial. Incluye una portada con un termómetro de opinión de cuatro posiciones, un directorio con categorías, filtros y perspectivas, y fichas de recurso. Diseño editorial sobre fondo amarillo con texto gris verdoso y fotos tratadas en duotono.">
+<meta name="claude:search" content="Prototipo navegable de JusticIA, un repositorio de recursos críticos sobre inteligencia artificial. Incluye una portada con un termómetro de opinión de cuatro posiciones, un repositorio con categorías, filtros y perspectivas, y fichas de recurso. Diseño editorial sobre fondo amarillo con texto gris verdoso y fotos tratadas en duotono.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
@@ -142,10 +142,6 @@ ul{list-style:none}
 .ultimos{padding:0 var(--pad) 100px}
 .ultimos>.mono{display:block;margin-bottom:14px}
 .ultimos .more{margin-top:24px}
-.referentes{display:grid;grid-template-columns:minmax(0,696px) 458px;justify-content:space-between;padding:0 116px 100px var(--pad);gap:40px}
-.referentes .tit{display:block;margin-bottom:22px}
-.refs{display:grid;grid-template-columns:repeat(2,219px);column-gap:20px;row-gap:66px;padding-top:52px;align-content:start}
-.ref{display:flex;gap:9px}
 .proyecto{border-top:1px solid var(--ink);min-height:462px;display:flex;align-items:center;justify-content:center;padding:80px var(--pad)}
 .proyecto p{max-width:696px;text-align:center}
 
@@ -237,7 +233,6 @@ ul{list-style:none}
 
 /* ================= RESPONSIVE ================= */
 @media (max-width:1200px){
-  .referentes{padding-right:var(--pad)}
   .principal{grid-template-columns:1fr 1fr}
   .metas{grid-template-columns:repeat(3,1fr)}
   .rec-head,.rec{grid-template-columns:180px minmax(0,1fr) 110px 64px}
@@ -247,7 +242,6 @@ ul{list-style:none}
   .repo{grid-template-columns:280px minmax(0,1fr)}
   .chips{grid-template-columns:1fr}
   .hashes{grid-template-columns:1fr}
-  .referentes{grid-template-columns:1fr}
 }
 @media (max-width:760px){
   .nav .links{display:none}
@@ -269,8 +263,6 @@ ul{list-style:none}
   .rec .meta-m{display:flex;justify-content:space-between;margin-top:10px}
   .rec .author{margin-top:8px}
   .rec>.cat-c,.rec>.date{display:none}
-  .referentes{padding-bottom:64px}
-  .refs{grid-template-columns:1fr;row-gap:20px;padding-top:0}
   .proyecto{min-height:0;padding:48px var(--pad);justify-content:flex-start}
   .proyecto p{text-align:left}
   .news{padding:64px var(--pad)}
@@ -317,14 +309,14 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 
 <!-- Nav -->
 <header class="nav">
-  <nav class="links" aria-label="Principal"><a href="#home" data-nav="home" data-t="Home">Home</a><a href="#repositorio" data-nav="repo" data-t="Directorio">Directorio</a></nav>
+  <nav class="links" aria-label="Principal"><a href="#home" data-nav="home" data-t="Home">Home</a><a href="#repositorio" data-nav="repo" data-t="Repositorio">Repositorio</a></nav>
   <button class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu">Menú</button>
 </header>
 <div class="menu" id="menu" aria-hidden="true">
   <div class="menu-top"><span>JusticIA</span><button id="menu-close" class="text">Cerrar</button></div>
   <nav class="h1" aria-label="Menú">
     <a href="#home" data-nav="home">Home</a>
-    <a href="#repositorio" data-nav="repo">Directorio</a>
+    <a href="#repositorio" data-nav="repo">Repositorio</a>
     <a href="#proyecto">El proyecto</a>
     <a href="#newsletter">Newsletter</a>
   </nav>
@@ -335,7 +327,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 <main id="v-home" class="view">
   <section class="hero">
     <div class="termo">
-      <p class="h2 ask">Esto no es otro espacio hecho de IA.<br>Antes de seguir... ¿cómo percibes la inteligencia artificial?</p>
+      <p class="h2 ask">Esto no es otro espacio hecho de IA.<br>Antes de seguir... ¿cómo percibes tú la inteligencia artificial?</p>
       <h1 class="display quote" id="quote" aria-live="polite"></h1>
       <div class="slider">
         <label class="text" for="termo">Mueve el termómetro</label>
@@ -352,10 +344,10 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 
   <section class="reveal intro">
     <div>
-      <div class="lead"><p class="h1">Sea cual sea tu respuesta, JusticIA no te dirá qué pensar. Te da recursos para que lo decidas tú, mirando sus impactos en el planeta, el trabajo, la igualdad, la democracia y el relato.</p></div>
+      <div class="lead"><p class="h1">Sea cual sea tu respuesta, JusticIA no te dirá qué pensar. Te da recursos para que lo decidas tú, teniendo en cuenta sus impactos en el planeta, el trabajo, la igualdad, la democracia y el relato.</p></div>
       <a class="btn" href="#repositorio">Explorar el repositorio</a>
     </div>
-    <p class="side text">Texto breve: qué es JusticIA y por qué existe: un repositorio de recursos críticos sobre inteligencia artificial impulsado por ONGAWA. Texto provisional.</p>
+    <p class="side text">JusticIA es un repositorio de recursos para (re)pensar críticamente la Inteligencia Artificial.</p>
   </section>
 
   <section class="reveal ultimos" aria-labelledby="ult-t">
@@ -364,18 +356,14 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
     <a class="btn ghost more" href="#repositorio">Ver todo el repositorio</a>
   </section>
 
-  <section class="reveal referentes" aria-labelledby="ref-t">
-    <p class="h2"><span class="tit" id="ref-t">Referentes</span>Hay muchos humanos detrás de la IA, algunas la estudian, otras la cuestionan, otras la desarrollan... Aquí puedes conocer a una parte de esas personas referentes, y también organizaciones, para que puedas explorar más allá, quizá mañana tú también aparezcas en el listado.</p>
-    <ul class="refs mono" id="refs"></ul>
-  </section>
 
   <section class="reveal proyecto" id="proyecto">
-    <p class="h2">Texto extenso, 1 o 2 columnas, a definir: cómo se seleccionan los recursos, quién hace la curaduría y cada cuánto se actualiza. Texto provisional a sustituir. Texto extenso: cómo se seleccionan los recursos, quién hace la curaduría y cada cuánto se actualiza. Texto provisional a sustituir.</p>
+    <p class="h2">JusticIA es un proyecto para promover el pensamiento crítico y el compromiso de la comunidad universitaria respecto a las implicaciones de la Inteligencia Artificial en la pobreza global, la desigualdad y el deterioro de los ecosistemas.</p>
   </section>
 
   <section class="reveal news" id="newsletter">
     <form id="news-form" novalidate>
-      <p class="h2">Recibe un correo de vez en cuando con lo último que entra en el repositorio.</p>
+      <p class="h2">Recibe un correo de vez en cuando con ideas y recursos interesantes para (re)pensar la IA.</p>
       <div class="field" id="f-mail">
         <input type="email" id="news-mail" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico" aria-describedby="news-msg" autocomplete="email">
       </div>
@@ -385,7 +373,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
     </form>
     <div class="done" role="status">
       <p class="mono">SUSCRIPCIÓN ENVIADA</p>
-      <p class="h2">Gracias. Te escribiremos de vez en cuando con lo último que entre en el repositorio.</p>
+      <p class="h2">Gracias. Esperamos que te interese lo que te enviemos. Si no te sirve, ya sabes: te puedes dar de baja cuando quieras.</p>
       <p class="mono">(Prototipo: la suscripción aún no está conectada.)</p>
       <button class="link" type="button" id="news-again">Suscribir otro correo</button>
     </div>
@@ -396,7 +384,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 <main id="v-repo" class="view">
   <div class="repo">
     <aside class="side-f" id="side-f" aria-label="Filtros">
-      <p class="text explica">Explicación del funcionamiento del directorio, qué filtros hay y breve introducción.</p>
+      <p class="text explica">Puedes navegar por los recursos seleccionando los temas que te interesen y aplicando los filtros que encajen mejor con el tipo de contenido que prefieras.</p>
       <div class="group">
         <div class="label"><span class="mono">Categorías</span></div>
         <div class="cats" id="cats"></div>
@@ -408,7 +396,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
       <header class="enc">
         <span class="mono" id="cat-num"></span>
         <h1 class="display" id="cat-title"></h1>
-        <p class="text mob-only">Explicación del funcionamiento del directorio, qué filtros hay y breve introducción.</p>
+        <p class="text mob-only">Puedes navegar por los recursos seleccionando los temas que te interesen y aplicando los filtros que encajen mejor con el tipo de contenido que prefieras.</p>
       </header>
       <div class="lista">
         <div class="status">
@@ -448,7 +436,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
   <section class="e404">
     <span class="mono">ERROR 404</span>
     <h1 class="display">Esta página no existe. Puede que el recurso se haya movido o que el enlace esté mal escrito.</h1>
-    <div class="acts"><a class="btn" href="#repositorio">Ir al directorio</a><a class="btn ghost" href="#home">Volver a la home</a></div>
+    <div class="acts"><a class="btn" href="#repositorio">Ir al repositorio</a><a class="btn ghost" href="#home">Volver a la home</a></div>
   </section>
 </main>
 
@@ -462,7 +450,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 </main>
 
 <footer class="pie">
-  <div class="logos"><span>Logo</span><span>Logo</span><span>Logo</span></div>
+  <div class="logos"><p><span class="mono">Impulsado por</span><br>ONGAWA</p><p><span class="mono">Financiado por</span><br>AECID</p></div>
   <div class="foot"><span>JusticIA · Un proyecto de ONGAWA</span><span>[Contacto por definir]</span><span>Aviso legal · Privacidad · Cookies · <a href="#estados">Estados</a></span></div>
 </footer>
 
@@ -499,14 +487,13 @@ const RES = [
   {t:'Ghost Work', a:'Mary L. Gray, Siddharth Suri', f:'Libro', m:300, mir:'Desconfiado/a', cat:2, cats:[2,3], p:'Sindicalismo', img:'img/recurso-2.jpg'},
   {t:'Episodio de podcast sobre IA y cuidados', a:'Autoría por definir', f:'Podcast', m:1, mir:'Optimista', cat:3, cats:[3], p:'Feminismos'}
 ].map((r, i) => ({fecha:'00.00.00', y:'0000', url:'#', ...r, id:i + 1}));
-const REFS = Array.from({length:10}, () => ['Jose Ignacio Latorre', 'Experto en cuántica e IA']);
 
 /* Termómetro: 4 posiciones (componente Termómetro, Posición=1..4) */
 const TERMO = [
   {mir:'Optimista',     q:'“La IA es genial, encuentra soluciones más rápido que nadie, y me hace los trabajos”', w:80, mw:1055},
-  {mir:'Desconfiado/a', q:'“Está bien, pero con precaución porque hay que ahorrar agua”', w:303, mw:1171},
-  {mir:'Escéptico/a',   q:'“Tendrá alguna repercusión en algunas tareas, pero no podrá ser mejor que un ser humano”', w:660, mw:1171},
-  {mir:'Pesimista',     q:'“La IA lo va destrozar todo: trabajo, relaciones, planeta...”', w:935, mw:1027}
+  {mir:'Desconfiado/a', q:'“Está bien, pero con precaución porque hay que ahorrar agua y energía”', w:303, mw:1171},
+  {mir:'Escéptico/a',   q:'“Tendrá repercusión en algunas tareas, pero no podrá ser mejor que un ser humano”', w:660, mw:1171},
+  {mir:'Pesimista',     q:'“La IA lo va a destrozar todo: trabajo, relaciones, planeta...”', w:935, mw:1027}
 ];
 
 /* Filtros de la columna izquierda. hash: Hashtags dentro de un Desplegable; single: solo una opción */
@@ -635,7 +622,6 @@ termo.addEventListener('input', () => setTermo(+termo.value, true));
 let saved = 1; try { saved = +localStorage.getItem('justicia-termo') || 1; } catch (_) {}
 setTermo(saved, false);
 
-$('refs').innerHTML = REFS.map(([n, d]) => `<li class="ref"><span>+</span><span>${n}<br>${d}</span></li>`).join('');
 
 /* Newsletter: vacío · error · enviado */
 const news = document.querySelector('.news');
@@ -710,7 +696,7 @@ function renderRepo(){
   const active = Object.keys(FILTERS).flatMap(k => state[k].map(v => [k, v]));
   /* Sin ningún filtro: en lugar del H1, una indicación para que el usuario filtre */
   const vacio = !c && !active.length;
-  $('cat-num').textContent = c ? catLabel(c.n) : vacio ? 'DIRECTORIO' : 'TODAS LAS CATEGORÍAS';
+  $('cat-num').textContent = c ? catLabel(c.n) : vacio ? 'REPOSITORIO' : 'TODAS LAS CATEGORÍAS';
   $('cat-title').textContent = c ? c.h : vacio ? 'Elige una categoría o aplica algún filtro para ver los recursos.' : 'Recursos de todas las categorías';
   $('cat-title').className = vacio ? 'h1' : 'display';
   document.querySelectorAll('.cat').forEach(b => { const on = +b.dataset.cat === state.cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -785,9 +771,9 @@ $('res-link').addEventListener('click', e => { if ($('res-link').getAttribute('h
    ESTADOS (página de revisión: #estados)
    ========================================================= */
 const EST = [
-  ['Home', [['#home', 'Home'], ['#demo-termo-1', 'Termómetro posición 1'], ['#demo-termo-2', 'Termómetro posición 2'], ['#demo-termo-3', 'Termómetro posición 3'], ['#demo-termo-4', 'Termómetro posición 4'], ['#repositorio', 'Directorio: siempre en color neutro'], ['#demo-menu', 'Menú móvil abierto (en móvil)']]],
+  ['Home', [['#home', 'Home'], ['#demo-termo-1', 'Termómetro posición 1'], ['#demo-termo-2', 'Termómetro posición 2'], ['#demo-termo-3', 'Termómetro posición 3'], ['#demo-termo-4', 'Termómetro posición 4'], ['#repositorio', 'Repositorio: siempre en color neutro'], ['#demo-menu', 'Menú móvil abierto (en móvil)']]],
   ['Newsletter', [['#newsletter', 'Vacío'], ['#demo-news-vacio', 'Error: sin correo'], ['#demo-news-error', 'Error: correo no válido'], ['#demo-news-privacidad', 'Error: sin aceptar privacidad'], ['#demo-news-enviado', 'Enviado']]],
-  ['Directorio', [['#repositorio', 'Sin filtros (por defecto)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
+  ['Repositorio', [['#repositorio', 'Sin filtros (por defecto)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
   ['Ficha', [['#recurso-2', 'Con imagen y perspectiva'], ['#recurso-1', 'Con imagen, sin perspectiva'], ['#recurso-6', 'Sin imagen, con perspectiva'], ['#recurso-9', 'Sin imagen ni perspectiva, título largo'], ['#recurso-11', 'Título y autoría largos']]],
   ['Otros', [['#no-existe', 'Página 404']]]
 ];
