@@ -270,15 +270,14 @@ ul{list-style:none}
   .foot{flex-direction:column;gap:4px}
   /* Repositorio / Mobile */
   .repo{grid-template-columns:1fr;border-bottom:0}
-  .side-f{border-right:0;padding:0 var(--pad) 32px;gap:32px;order:1}
-  .side-f .explica{display:none}
-  .filt-toggle{display:flex}
-  .filters{display:none;gap:32px}
-  .side-f.open .filters{display:flex}
+  /* Filtros en móvil: barra fija «Filtrar» que abre una hoja con pestañas (opción A2) */
+  .side-f{border-right:0;padding:0 var(--pad);gap:0;order:1;position:sticky;top:0;z-index:5;background:var(--bg)}
+  .side-f .explica,.side-f>.group,.filters{display:none}
+  .filt-toggle{display:flex;align-items:center;min-height:48px;padding:0;border-bottom:1px solid var(--ink)}
   .content{display:contents}
   .content .enc{order:0;padding:24px var(--pad);margin:0;min-height:0}
   .mob-only{display:block;margin-top:16px}
-  .content .lista{order:2;padding:0 var(--pad) 64px}
+  .content .lista{order:2;padding:14px var(--pad) 64px}
   .chips{grid-template-columns:repeat(auto-fill,minmax(86px,auto));justify-content:start}
   .chip{padding:6px 12px}
   .hashes{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -298,6 +297,23 @@ img.img,img.media{opacity:0;transition:opacity .6s ease}
 img.img.ok,img.media.ok{opacity:1}
 html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+/* Hoja de filtros (solo móvil) */
+.sheet-veil{position:fixed;inset:0;z-index:40;background:rgba(60,66,65,.35);opacity:0;transition:opacity .25s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;height:66vh;height:66dvh;background:var(--bg);border-top:1px solid var(--ink);border-radius:14px 14px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.3,.7,.3,1)}
+.sheet-veil.on{opacity:1}
+.sheet.on{transform:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:0 var(--pad);min-height:52px;border-bottom:1px solid var(--ink)}
+.sheet-head button{min-height:44px}
+.tabs{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:6px var(--pad) 0;border-bottom:1px solid var(--ink-soft)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:var(--mono);font-size:12px;letter-spacing:.08em;white-space:nowrap;min-height:44px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{border-bottom-color:var(--ink)}
+.sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px var(--pad)}
+.sheet-body .chips{grid-template-columns:none;display:flex;flex-wrap:wrap;gap:8px}
+.sheet-body .cats{gap:2px}
+.sheet-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px var(--pad) calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--ink)}
+.sheet-foot .btn{min-height:44px;padding:8px 22px}
+@media (min-width:761px){.sheet,.sheet-veil,.active-f .cat-pill{display:none!important}}
 /* Directorio en escritorio: cada columna con su propio scroll */
 @media (min-width:761px){
   .repo{height:calc(100vh - 49px)}
@@ -389,7 +405,7 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
         <div class="label"><span class="mono">Categorías</span></div>
         <div class="cats" id="cats"></div>
       </div>
-      <button class="label drop-head filt-toggle mono" id="filt-toggle" aria-expanded="false" aria-controls="filters"><span>Filtros<span id="filt-n"></span></span><span class="sign" aria-hidden="true">+</span></button>
+      <button class="label drop-head filt-toggle mono" id="filt-toggle" aria-expanded="false" aria-controls="filters"><span>Filtrar<span id="filt-n"></span></span><span class="sign" aria-hidden="true">+</span></button>
       <div class="filters" id="filters"></div>
     </aside>
     <section class="content">
@@ -410,6 +426,15 @@ html.dark img.img.ok,html.dark img.media.ok{opacity:.85}
     </section>
   </div>
 </main>
+
+<!-- Hoja de filtros en móvil -->
+<div class="sheet-veil" id="sheet-veil" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheet-head"><span class="mono" id="sheet-t">Filtrar</span><button class="mono" type="button" id="sheet-close">Cerrar ×</button></div>
+  <div class="tabs" role="tablist" id="sheet-tabs"></div>
+  <div class="sheet-body" id="sheet-body" role="tabpanel"></div>
+  <div class="sheet-foot"><button class="link" type="button" id="sheet-clear">Borrar todo</button><button class="btn" type="button" id="sheet-ver"></button></div>
+</div>
 
 <!-- ================= FICHA ================= -->
 <main id="v-res" class="view">
@@ -647,7 +672,7 @@ $('news-again').addEventListener('click', () => { news.classList.remove('sent');
 /* =========================================================
    REPOSITORIO
    ========================================================= */
-const state = {cat:0, formato:[], tiempo:[], mirada:[], perspectiva:[], shown:PAGE, open:{perspectiva:true}, filtOpen:false};
+const state = {cat:0, formato:[], tiempo:[], mirada:[], perspectiva:[], shown:PAGE, open:{perspectiva:true}, sheet:false, tab:'cat'};
 
 $('cats').innerHTML = CATS.map(c => `<button class="cat" data-cat="${c.n}" aria-pressed="false">${c.t}</button>`).join('');
 $('filters').innerHTML = Object.entries(FILTERS).map(([k, f]) => f.hash
@@ -678,8 +703,60 @@ $('filters').addEventListener('click', e => {
   if (d) { const k = d.closest('[data-drop]').dataset.drop; state.open[k] = !state.open[k]; renderRepo(); return; }
   const b = e.target.closest('[data-k]'); if (b) toggleFilter(b.dataset.k, b.dataset.v);
 });
-$('filt-toggle').addEventListener('click', () => { state.filtOpen = !state.filtOpen; renderRepo(); });
-$('active-f').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) toggleFilter(b.dataset.k, b.dataset.v); });
+/* Hoja de filtros (móvil): pestañas Categoría · Formato · Tiempo · Mirada · Perspectiva */
+const TABS = [['cat', 'Categoría'], ...Object.entries(FILTERS).map(([k, f]) => [k, f.label])];
+function setCat(n){
+  /* Desde la hoja la categoría cambia sin perder los demás filtros */
+  state.cat = state.cat === n ? 0 : n; state.shown = PAGE;
+  history.replaceState(null, '', state.cat ? '#repositorio-' + state.cat : '#repositorio');
+  renderRepo();
+}
+let sheetFrom = null;
+function setSheet(open){
+  if (open === state.sheet) return;
+  state.sheet = open;
+  const sh = $('sheet'), veil = $('sheet-veil');
+  if (open) {
+    sheetFrom = document.activeElement;
+    sh.hidden = veil.hidden = false;
+    requestAnimationFrame(() => { sh.classList.add('on'); veil.classList.add('on'); });
+    document.body.style.overflow = 'hidden';
+    renderRepo();
+    $('sheet-close').focus();
+  } else {
+    sh.classList.remove('on'); veil.classList.remove('on');
+    document.body.style.overflow = '';
+    setTimeout(() => { if (!state.sheet) sh.hidden = veil.hidden = true; }, 300);
+    if (sheetFrom) sheetFrom.focus();
+  }
+}
+function renderSheet(rs){
+  $('sheet-tabs').innerHTML = TABS.map(([k, l]) => {
+    const n = k === 'cat' ? (state.cat ? 1 : 0) : state[k].length;
+    return `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${l}${n ? ` (${n})` : ''}</button>`;
+  }).join('');
+  const k = state.tab;
+  $('sheet-body').innerHTML = k === 'cat'
+    ? `<div class="cats">${CATS.map(c => `<button class="cat${state.cat === c.n ? ' on' : ''}" type="button" data-cat="${c.n}" aria-pressed="${state.cat === c.n}">${c.t}</button>`).join('')}</div>`
+    : `<div class="chips">${FILTERS[k].opts.map(o => { const on = state[k].includes(o);
+        return `<button class="chip${on ? ' on' : ''}" type="button" data-k="${k}" data-v="${esc(o)}" aria-pressed="${on}">${FILTERS[k].hash ? hashtag(o) : esc(o)}</button>`; }).join('')}</div>`;
+  $('sheet-ver').textContent = rs ? 'Ver ' + rs.length + (rs.length === 1 ? ' recurso' : ' recursos') : 'Cerrar';
+}
+$('filt-toggle').addEventListener('click', () => setSheet(true));
+$('sheet-close').addEventListener('click', () => setSheet(false));
+$('sheet-veil').addEventListener('click', () => setSheet(false));
+$('sheet-ver').addEventListener('click', () => setSheet(false));
+$('sheet-clear').addEventListener('click', () => { state.cat = 0; history.replaceState(null, '', '#repositorio'); clearFilters(); });
+$('sheet-tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) { state.tab = t.dataset.tab; renderRepo(); } });
+$('sheet-body').addEventListener('click', e => {
+  const c = e.target.closest('[data-cat]'); if (c) return setCat(+c.dataset.cat);
+  const b = e.target.closest('[data-k]'); if (b) toggleFilter(b.dataset.k, b.dataset.v);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && state.sheet) setSheet(false); });
+$('active-f').addEventListener('click', e => {
+  if (e.target.closest('[data-cat-clear]')) return setCat(state.cat);
+  const b = e.target.closest('[data-k]'); if (b) toggleFilter(b.dataset.k, b.dataset.v);
+});
 function clearFilters(){ Object.keys(FILTERS).forEach(k => state[k] = []); state.shown = PAGE; renderRepo(); }
 $('clear-all').addEventListener('click', clearFilters);
 
@@ -711,17 +788,17 @@ function renderRepo(){
     d.querySelector('.sign').textContent = open ? '−' : '+';
     d.querySelector('.n').textContent = n && !open ? ` (${n})` : '';
   });
-  $('side-f').classList.toggle('open', state.filtOpen);
-  $('filt-toggle').setAttribute('aria-expanded', state.filtOpen);
-  $('filt-toggle').querySelector('.sign').textContent = state.filtOpen ? '−' : '+';
-  $('filt-n').textContent = active.length ? ` (${active.length})` : '';
-  $('active-f').innerHTML = active.map(([k, v]) =>
+  const nm = active.length + (state.cat ? 1 : 0);   /* en móvil la categoría también cuenta como filtro */
+  $('filt-toggle').setAttribute('aria-expanded', state.sheet);
+  $('filt-n').textContent = nm ? ` (${nm})` : '';
+  $('active-f').innerHTML = (c ? `<button class="cat-pill" data-cat-clear aria-label="Quitar categoría ${esc(c.t)}">${esc(c.t)}<span aria-hidden="true">×</span></button>` : '') + active.map(([k, v]) =>
     `<button data-k="${k}" data-v="${esc(v)}" aria-label="Quitar filtro ${esc(v)}">${FILTERS[k].hash ? hashtag(v) : esc(v)}<span aria-hidden="true">×</span></button>`).join('');
   $('clear-all').hidden = !active.length;
 
   $('v-repo').querySelector('.status').hidden = vacio;
-  if (vacio) { $('repo-list').innerHTML = ''; $('load').innerHTML = ''; return; }
+  if (vacio) { $('repo-list').innerHTML = ''; $('load').innerHTML = ''; if (state.sheet) renderSheet(null); return; }
   const rs = filtered(), shown = rs.slice(0, state.shown);
+  if (state.sheet) renderSheet(rs);
   $('count').textContent = rs.length + (rs.length === 1 ? ' recurso' : ' recursos');
   $('repo-list').innerHTML = rs.length ? recHead + list(shown)
     : `<div class="empty"><p class="h2">No hay recursos con estos filtros.</p><p class="text">Prueba a quitar alguno de los filtros activos o a mirar en otra categoría.</p>
@@ -773,7 +850,7 @@ $('res-link').addEventListener('click', e => { if ($('res-link').getAttribute('h
 const EST = [
   ['Home', [['#home', 'Home'], ['#demo-termo-1', 'Termómetro posición 1'], ['#demo-termo-2', 'Termómetro posición 2'], ['#demo-termo-3', 'Termómetro posición 3'], ['#demo-termo-4', 'Termómetro posición 4'], ['#repositorio', 'Repositorio: siempre en color neutro'], ['#demo-menu', 'Menú móvil abierto (en móvil)']]],
   ['Newsletter', [['#newsletter', 'Vacío'], ['#demo-news-vacio', 'Error: sin correo'], ['#demo-news-error', 'Error: correo no válido'], ['#demo-news-privacidad', 'Error: sin aceptar privacidad'], ['#demo-news-enviado', 'Enviado']]],
-  ['Repositorio', [['#repositorio', 'Sin filtros (por defecto)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Filtros abiertos (en móvil)']]],
+  ['Repositorio', [['#repositorio', 'Sin filtros (por defecto)'], ['#repositorio-5', 'Otra categoría'], ['#demo-filtros', 'Filtros activos + Borrar filtros'], ['#demo-perspectiva', 'Desplegable cerrado con filtro activo'], ['#demo-sin-resultados', 'Sin resultados'], ['#demo-cargar-mas', 'Cargar más'], ['#demo-filtros-movil', 'Hoja de filtros con pestañas (en móvil)']]],
   ['Ficha', [['#recurso-2', 'Con imagen y perspectiva'], ['#recurso-1', 'Con imagen, sin perspectiva'], ['#recurso-6', 'Sin imagen, con perspectiva'], ['#recurso-9', 'Sin imagen ni perspectiva, título largo'], ['#recurso-11', 'Título y autoría largos']]],
   ['Otros', [['#no-existe', 'Página 404']]]
 ];
@@ -795,7 +872,7 @@ const DEMOS = {
   'demo-perspectiva': ['repositorio-2', () => { state.perspectiva = ['Academia', 'Voces del Sur']; state.open.perspectiva = false; renderRepo(); }],
   'demo-sin-resultados': ['repositorio-2', () => { state.formato = ['Podcast']; state.mirada = ['Pesimista']; renderRepo(); }],
   'demo-cargar-mas': ['repositorio-2', () => {}],
-  'demo-filtros-movil': ['repositorio-2', () => { state.filtOpen = true; state.formato = ['Vídeo']; renderRepo(); }]
+  'demo-filtros-movil': ['repositorio-2', () => { state.formato = ['Texto', 'Libro']; state.mirada = ['Pesimista']; state.tab = 'formato'; setSheet(true); }]
 };
 
 /* =========================================================
@@ -819,7 +896,7 @@ function route(){
   if (h === 'home' || h === 'proyecto' || h === 'newsletter') show('v-home', h === 'home' ? null : h);
   else if (h === 'repositorio' || (m = h.match(/^repositorio-([1-5])$/))) {
     /* Por defecto no hay ningún filtro ni categoría seleccionados */
-    state.cat = m ? +m[1] : 0; state.shown = PAGE; state.filtOpen = false; state.open.perspectiva = true;
+    state.cat = m ? +m[1] : 0; state.shown = PAGE; state.open.perspectiva = true; state.tab = 'cat'; setSheet(false);
     Object.keys(FILTERS).forEach(k => state[k] = []);
     renderRepo(); show('v-repo');
   }
